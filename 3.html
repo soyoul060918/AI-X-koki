@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>폴더</title>
+  <style>
+    html, body {
+      margin: 0;
+      min-height: 100dvh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #c7d2fe;
+      font-family: "Pretendard", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+    }
+
+    .phone-device {
+      position: relative;
+      width: min(calc(100vw - 32px), calc((100dvh - 56px) * 430 / 940));
+      filter: drop-shadow(0 28px 40px rgba(30, 27, 75, 0.28));
+    }
+
+    .phone-device__shell {
+      border-radius: 46px;
+      padding: 10px;
+      background: linear-gradient(160deg, #5b4575 0%, #3c2a4d 42%, #2e233d 100%);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.12),
+        0 0 0 1px rgba(20, 12, 32, 0.5);
+    }
+
+    .phone-device__bezel {
+      border-radius: 38px;
+      padding: 3px;
+      background: #0a0a0a;
+    }
+
+    .phone-device__screen {
+      position: relative;
+      aspect-ratio: 402 / 874;
+      border-radius: 34px;
+      background: #fff;
+      overflow: hidden;
+    }
+
+    .phone-device__island {
+      position: absolute;
+      top: 12px;
+      left: 50%;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      width: 118px;
+      height: 34px;
+      padding-right: 14px;
+      border-radius: 999px;
+      background: #000;
+      transform: translateX(-50%);
+      pointer-events: none;
+    }
+
+    .phone-device__lens {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #4b5a8a 0%, #1a2238 55%, #0a0e18 100%);
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+    }
+
+    .phone-device__btn {
+      position: absolute;
+      border-radius: 3px;
+      background: linear-gradient(180deg, #5b4575 0%, #2e233d 100%);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1);
+      pointer-events: none;
+    }
+
+    .phone-device__btn--mute { left: -3px; top: 108px; width: 3px; height: 28px; }
+    .phone-device__btn--vol-up { left: -3px; top: 156px; width: 3px; height: 52px; }
+    .phone-device__btn--vol-down { left: -3px; top: 218px; width: 3px; height: 52px; }
+    .phone-device__btn--power { right: -3px; top: 168px; width: 3px; height: 72px; }
+
+    #page-folder {
+      box-sizing: border-box;
+      container-type: inline-size;
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #f6f9ff;
+      color: #050505;
+      scrollbar-width: none;
+    }
+
+    #page-folder::-webkit-scrollbar {
+      display: none;
+    }
+
+    #page-folder *,
+    #page-folder *::before,
+    #page-folder *::after {
+      box-sizing: border-box;
+    }
+
+    .folder-content {
+      position: relative;
+      height: 100%;
+      overflow-y: auto;
+      overflow-x: hidden;
+      padding: 6.4cqw 6.05cqw calc(72px + 8cqw);
+      background: #f6f9ff;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+    }
+
+    .folder-content::-webkit-scrollbar {
+      display: none;
+    }
+
+    .folder-back {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 7.4cqw;
+      height: 8.3cqw;
+      margin: 0 0 8.2cqw -0.2cqw;
+      border: 0;
+      padding: 0;
+      background: transparent;
+      color: #5267ee;
+      font: inherit;
+      font-size: 11.2cqw;
+      font-weight: 300;
+      line-height: 1;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .folder-back img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      pointer-events: none;
+    }
+
+    .folder-search {
+      position: absolute;
+      top: 18.45cqw;
+      right: 6.05cqw;
+      width: 9.1cqw;
+      height: 9.1cqw;
+    }
+
+    .folder-search img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+
+    .folder-title {
+      margin: 0 0 8.1cqw 2.05cqw;
+      color: #5264e6;
+      font-size: 8.2cqw;
+      font-weight: 900;
+      line-height: 1;
+      letter-spacing: 0;
+    }
+
+    .folder-lead {
+      margin: 0 0 10.5cqw 2.05cqw;
+      color: #5264e6;
+      font-size: 6.55cqw;
+      font-weight: 600;
+      line-height: 1.2;
+      letter-spacing: 0;
+    }
+
+    .conversation-tab {
+      display: flex;
+      align-items: center;
+      width: calc(100% - 1.2cqw);
+      height: 19.3cqw;
+      margin: 0 auto 5.9cqw;
+      padding-left: 5.5cqw;
+      border-radius: 8.9cqw;
+      background: linear-gradient(180deg, #7e91f7 0%, #6478f0 100%);
+      color: #fff;
+      font-size: 6.75cqw;
+      font-weight: 900;
+      line-height: 1;
+      letter-spacing: 0;
+    }
+
+    .record-list {
+      display: grid;
+      gap: 3.55cqw;
+      width: calc(100% - 1.2cqw);
+      margin: 0 auto;
+    }
+
+    .record-card {
+      display: grid;
+      grid-template-columns: 10.4cqw 1fr;
+      align-items: center;
+      min-height: 19.1cqw;
+      padding: 2.9cqw 5.3cqw 2.6cqw 5.15cqw;
+      border-radius: 6.2cqw;
+      background: #dfe5ff;
+    }
+
+    .mic-icon {
+      position: relative;
+      display: block;
+      width: 6.6cqw;
+      height: 10.55cqw;
+      color: #6178f8;
+    }
+
+    .mic-icon::before {
+      content: "";
+      position: absolute;
+      left: 1.55cqw;
+      top: 0;
+      width: 3.5cqw;
+      height: 6.6cqw;
+      border-radius: 1.8cqw;
+      background: currentColor;
+    }
+
+    .mic-icon::after {
+      content: "";
+      position: absolute;
+      left: 0.55cqw;
+      top: 3.55cqw;
+      width: 5.5cqw;
+      height: 4.7cqw;
+      border: 0.65cqw solid currentColor;
+      border-top: 0;
+      border-radius: 0 0 3.2cqw 3.2cqw;
+    }
+
+    .mic-stand {
+      position: absolute;
+      left: 3cqw;
+      top: 8.05cqw;
+      width: 0.65cqw;
+      height: 1.9cqw;
+      border-radius: 999px;
+      background: currentColor;
+    }
+
+    .mic-stand::after {
+      content: "";
+      position: absolute;
+      left: -1.45cqw;
+      bottom: -0.45cqw;
+      width: 3.55cqw;
+      height: 0.65cqw;
+      border-radius: 999px;
+      background: currentColor;
+    }
+
+    .record-copy {
+      min-width: 0;
+      padding-top: 0.2cqw;
+    }
+
+    .record-title {
+      margin: 0 0 2.7cqw;
+      font-size: 4.55cqw;
+      font-weight: 900;
+      line-height: 1;
+      letter-spacing: 0;
+      white-space: nowrap;
+    }
+
+    .record-summary {
+      margin: 0;
+      font-size: 3.65cqw;
+      font-weight: 500;
+      line-height: 1;
+      letter-spacing: 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .record-summary strong {
+      margin-right: 2.15cqw;
+      color: #5264e6;
+      font-weight: 900;
+    }
+
+    .bottom-nav {
+      position: sticky;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 10;
+      height: 15.6cqw;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      align-items: center;
+      margin: -15.6cqw 6.05cqw 0;
+      border-radius: 8.2cqw 8.2cqw 0 0;
+      background: rgba(247, 248, 255, 0.86);
+      overflow: hidden;
+    }
+
+    .nav-icon {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      color: #bdc7fb;
+    }
+
+    .nav-icon--home::before {
+      content: "";
+      position: absolute;
+      left: 34%;
+      top: 48%;
+      width: 32%;
+      height: 33%;
+      border-radius: 1.1cqw 1.1cqw 0.55cqw 0.55cqw;
+      background: currentColor;
+    }
+
+    .nav-icon--home::after {
+      content: "";
+      position: absolute;
+      left: 27%;
+      top: 23%;
+      width: 43%;
+      height: 43%;
+      border-left: 1.5cqw solid currentColor;
+      border-top: 1.5cqw solid currentColor;
+      border-radius: 0.6cqw;
+      transform: rotate(45deg);
+    }
+
+    .nav-icon--edit::before {
+      content: "";
+      position: absolute;
+      left: 29%;
+      top: 35%;
+      width: 35%;
+      height: 42%;
+      border-radius: 1.4cqw;
+      background: currentColor;
+    }
+
+    .nav-icon--edit::after {
+      content: "";
+      position: absolute;
+      left: 42%;
+      top: 28%;
+      width: 10%;
+      height: 45%;
+      border: 1.45cqw solid #fff;
+      border-top: 0;
+      border-left: 0;
+      border-radius: 0.25cqw;
+      transform: rotate(43deg);
+      box-shadow: 1.5cqw -1.5cqw 0 0 currentColor;
+    }
+
+    .nav-icon--bag {
+      color: #4057f5;
+    }
+
+    .nav-icon--bag::before {
+      content: "";
+      position: absolute;
+      left: 27%;
+      top: 48%;
+      width: 46%;
+      height: 29%;
+      border-radius: 0.8cqw 0.8cqw 1cqw 1cqw;
+      background: currentColor;
+    }
+
+    .nav-icon--bag::after {
+      content: "";
+      position: absolute;
+      left: 35%;
+      top: 33%;
+      width: 30%;
+      height: 19%;
+      border: 1.3cqw solid currentColor;
+      border-bottom: 0;
+      border-radius: 1.3cqw 1.3cqw 0 0;
+    }
+
+    .nav-icon--user::before {
+      content: "";
+      position: absolute;
+      left: 40%;
+      top: 27%;
+      width: 21%;
+      aspect-ratio: 1;
+      border-radius: 50%;
+      background: currentColor;
+    }
+
+    .nav-icon--user::after {
+      content: "";
+      position: absolute;
+      left: 28%;
+      top: 53%;
+      width: 45%;
+      height: 26%;
+      border-radius: 50% 50% 0 0;
+      background: currentColor;
+    }
+
+    .bottom-nav {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 10;
+      height: 72px;
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      margin: 0;
+      border-radius: 0;
+      background: #fff;
+      border-top: 1px solid #e8f0ff;
+      box-shadow: 0 -4px 18px rgba(91, 127, 232, 0.1);
+    }
+
+    .nav-tab {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      height: 100%;
+      border: 0;
+      background: none;
+      color: #b0c4e8;
+      font: inherit;
+      font-weight: 800;
+      cursor: pointer;
+      padding: 2px 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .nav-tab img {
+      display: block;
+      width: 30px;
+      height: 30px;
+      object-fit: contain;
+      opacity: 0.38;
+    }
+
+    .nav-tab span:last-child {
+      font-size: 1.26rem;
+      line-height: 1;
+    }
+
+    .nav-tab.is-active {
+      color: #5b7fe8;
+    }
+
+    .nav-tab.is-active img {
+      opacity: 1;
+    }
+  </style>
+</head>
+<body>
+  <div class="phone-device">
+    <span class="phone-device__btn phone-device__btn--mute" aria-hidden="true"></span>
+    <span class="phone-device__btn phone-device__btn--vol-up" aria-hidden="true"></span>
+    <span class="phone-device__btn phone-device__btn--vol-down" aria-hidden="true"></span>
+    <span class="phone-device__btn phone-device__btn--power" aria-hidden="true"></span>
+    <div class="phone-device__shell">
+      <div class="phone-device__bezel">
+        <div class="phone-device__screen">
+          <div class="phone-device__island" aria-hidden="true">
+            <span class="phone-device__lens"></span>
+          </div>
+          <main id="page-folder" aria-label="폴더">
+            <div class="folder-content">
+              <button class="folder-back" type="button" aria-label="메인 화면으로 돌아가기">
+                <img src="./inequality.png" alt="" draggable="false" />
+              </button>
+              <span class="folder-search" aria-hidden="true">
+                <img src="./search.png" alt="" draggable="false" />
+              </span>
+              <h1 class="folder-title">폴더</h1>
+              <p class="folder-lead">말덕 님의 대화 기록을<br />보여드릴게요!</p>
+
+              <div class="conversation-tab">대화 기록</div>
+
+              <section class="record-list" aria-label="대화 기록 목록">
+                <article class="record-card">
+                  <span class="mic-icon" aria-hidden="true"><span class="mic-stand"></span></span>
+                  <div class="record-copy">
+                    <h2 class="record-title">부산행 기차 예매</h2>
+                    <p class="record-summary"><strong>AI 요약</strong>기차 예매 순방향 예매...</p>
+                  </div>
+                </article>
+                <article class="record-card">
+                  <span class="mic-icon" aria-hidden="true"><span class="mic-stand"></span></span>
+                  <div class="record-copy">
+                    <h2 class="record-title">철수에게 계좌이체</h2>
+                    <p class="record-summary"><strong>AI 요약</strong>철수에게 농협 계좌로 ...</p>
+                  </div>
+                </article>
+                <article class="record-card">
+                  <span class="mic-icon" aria-hidden="true"><span class="mic-stand"></span></span>
+                  <div class="record-copy">
+                    <h2 class="record-title">알람 설정</h2>
+                    <p class="record-summary"><strong>AI 요약</strong>오후 4시에 알람 설정 ...</p>
+                  </div>
+                </article>
+                <article class="record-card">
+                  <span class="mic-icon" aria-hidden="true"><span class="mic-stand"></span></span>
+                  <div class="record-copy">
+                    <h2 class="record-title">휴대폰 소리 설정</h2>
+                    <p class="record-summary"><strong>AI 요약</strong>소리를 크게 ...</p>
+                  </div>
+                </article>
+                <article class="record-card">
+                  <span class="mic-icon" aria-hidden="true"><span class="mic-stand"></span></span>
+                  <div class="record-copy">
+                    <h2 class="record-title">시현이에게 전화</h2>
+                    <p class="record-summary"><strong>AI 요약</strong>전화번호부에서 손녀 시현에게 ...</p>
+                  </div>
+                </article>
+                <article class="record-card">
+                  <span class="mic-icon" aria-hidden="true"><span class="mic-stand"></span></span>
+                  <div class="record-copy">
+                    <h2 class="record-title">택시 잡기</h2>
+                    <p class="record-summary"><strong>AI 요약</strong>목적지까지 택시 호출 ...</p>
+                  </div>
+                </article>
+              </section>
+            </div>
+
+            <nav class="bottom-nav" aria-label="하단 메뉴">
+              <button class="nav-tab" type="button" data-page="padak.html?screen=main" aria-label="홈으로 이동"><img src="./home.png" alt="" draggable="false" /><span>홈</span></button>
+              <button class="nav-tab" type="button" data-page="2.html" aria-label="설정으로 이동"><img src="./setting.png" alt="" draggable="false" /><span>설정</span></button>
+              <button class="nav-tab is-active" type="button" aria-label="기록"><img src="./file.png" alt="" draggable="false" /><span>기록</span></button>
+              <button class="nav-tab" type="button" data-page="4.html" aria-label="정보로 이동"><img src="./human.png" alt="" draggable="false" /><span>정보</span></button>
+            </nav>
+          </main>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script>
+    (function () {
+      var backButton = document.querySelector(".folder-back");
+      if (backButton) {
+        backButton.addEventListener("click", function () {
+          window.location.href = "padak.html?screen=main";
+        });
+      }
+
+      Array.prototype.forEach.call(document.querySelectorAll(".nav-tab[data-page]"), function (tab) {
+        tab.addEventListener("click", function () {
+          window.location.href = tab.dataset.page;
+        });
+      });
+    })();
+  </script>
+</body>
+</html>

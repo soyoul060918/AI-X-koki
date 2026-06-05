@@ -1,0 +1,665 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>콕이의 세부 설정</title>
+  <style>
+    html, body {
+      margin: 0;
+      min-height: 100dvh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #c7d2fe;
+      font-family: "Pretendard", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+    }
+
+    .phone-device {
+      position: relative;
+      width: min(calc(100vw - 32px), calc((100dvh - 56px) * 430 / 940));
+      filter: drop-shadow(0 28px 40px rgba(30, 27, 75, 0.28));
+    }
+
+    .phone-device__shell {
+      border-radius: 46px;
+      padding: 10px;
+      background: linear-gradient(160deg, #5b4575 0%, #3c2a4d 42%, #2e233d 100%);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.12),
+        0 0 0 1px rgba(20, 12, 32, 0.5);
+    }
+
+    .phone-device__bezel {
+      border-radius: 38px;
+      padding: 3px;
+      background: #0a0a0a;
+    }
+
+    .phone-device__screen {
+      position: relative;
+      aspect-ratio: 402 / 874;
+      border-radius: 34px;
+      background: #fff;
+      overflow: hidden;
+    }
+
+    .phone-device__island {
+      position: absolute;
+      top: 12px;
+      left: 50%;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      width: 118px;
+      height: 34px;
+      padding-right: 14px;
+      border-radius: 999px;
+      background: #000;
+      transform: translateX(-50%);
+      pointer-events: none;
+    }
+
+    .phone-device__lens {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #4b5a8a 0%, #1a2238 55%, #0a0e18 100%);
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+    }
+
+    .phone-device__btn {
+      position: absolute;
+      border-radius: 3px;
+      background: linear-gradient(180deg, #5b4575 0%, #2e233d 100%);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1);
+      pointer-events: none;
+    }
+
+    .phone-device__btn--mute { left: -3px; top: 108px; width: 3px; height: 28px; }
+    .phone-device__btn--vol-up { left: -3px; top: 156px; width: 3px; height: 52px; }
+    .phone-device__btn--vol-down { left: -3px; top: 218px; width: 3px; height: 52px; }
+    .phone-device__btn--power { right: -3px; top: 168px; width: 3px; height: 72px; }
+
+    #page-lock-screen {
+      box-sizing: border-box;
+      container-type: inline-size;
+      --text-scale: 1;
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: linear-gradient(142deg, #96a7f7 0%, #eef2ff 45%, #ffffff 100%);
+      color: #050505;
+    }
+
+    #page-lock-screen *,
+    #page-lock-screen *::before,
+    #page-lock-screen *::after {
+      box-sizing: border-box;
+    }
+
+    .settings-back {
+      position: absolute;
+      top: 3.25%;
+      left: 7.2%;
+      width: 9.2%;
+      height: 6.3%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 0;
+      padding: 0;
+      background: transparent;
+      color: #fff;
+      font: inherit;
+      font-size: 11.2cqw;
+      font-weight: 300;
+      line-height: 1;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .settings-back img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      pointer-events: none;
+    }
+
+    .settings-title {
+      position: absolute;
+      top: 10.25%;
+      left: 8.5%;
+      margin: 0;
+      color: #fff;
+      font-size: calc(8.45cqw * var(--text-scale));
+      font-weight: 900;
+      line-height: 1;
+      letter-spacing: 0;
+      white-space: nowrap;
+    }
+
+    .koki-flight {
+      position: absolute;
+      top: 19.9%;
+      left: 50%;
+      width: 78.8%;
+      aspect-ratio: 1;
+      transform: translateX(-50%);
+      animation: koki-float 3.2s ease-in-out infinite;
+      pointer-events: none;
+    }
+
+    .koki-flight__wing,
+    .koki-flight__body {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      user-select: none;
+      -webkit-user-drag: none;
+    }
+
+    .koki-flight__wing {
+      z-index: 1;
+      will-change: transform;
+    }
+
+    .koki-flight__wing--left {
+      transform-origin: 39% 49%;
+      animation: koki-left-wing 0.82s ease-in-out infinite;
+    }
+
+    .koki-flight__wing--right {
+      transform-origin: 61% 49%;
+      animation: koki-right-wing 0.82s ease-in-out infinite;
+    }
+
+    .koki-flight__body {
+      z-index: 2;
+    }
+
+    @keyframes koki-float {
+      0%, 100% { transform: translate(-50%, 0); }
+      50% { transform: translate(-50%, -5.2%); }
+    }
+
+    @keyframes koki-left-wing {
+      0%, 100% { transform: rotate(-5deg); }
+      50% { transform: rotate(11deg); }
+    }
+
+    @keyframes koki-right-wing {
+      0%, 100% { transform: rotate(5deg); }
+      50% { transform: rotate(-11deg); }
+    }
+
+    .settings-section {
+      position: absolute;
+      left: 10.2%;
+      right: 7.4%;
+    }
+
+    .settings-section--voice {
+      top: 56.25%;
+    }
+
+    .settings-section--text {
+      top: 74%;
+    }
+
+    .settings-label {
+      margin: 0 0 4.2%;
+      color: #5264e9;
+      font-size: calc(8.18cqw * var(--text-scale));
+      font-weight: 900;
+      line-height: 1;
+      letter-spacing: 0;
+      white-space: nowrap;
+    }
+
+    .settings-control {
+      position: relative;
+      display: flex;
+      align-items: center;
+      width: 100%;
+      height: 5.9cqw;
+    }
+
+    .sound-mark {
+      position: relative;
+      flex: 0 0 9.5%;
+      height: 10.7cqw;
+      margin-right: 3.7%;
+    }
+
+    .sound-mark--right {
+      flex-basis: 13.2%;
+      height: 16.2cqw;
+      margin: 0 0 0 5.2%;
+    }
+
+    .sound-mark::before,
+    .sound-mark::after {
+      content: "";
+      position: absolute;
+      top: 50%;
+      border: solid #4f62ed;
+      border-width: 0.62cqw 0.62cqw 0.62cqw 0;
+      border-left: 0;
+      border-radius: 0 999px 999px 0;
+      transform: translateY(-50%);
+    }
+
+    .sound-mark::before {
+      right: 2.15cqw;
+      width: 2.8cqw;
+      height: 5.25cqw;
+    }
+
+    .sound-mark::after {
+      right: 0;
+      width: 5.25cqw;
+      height: 8.95cqw;
+    }
+
+    .sound-mark--right::before,
+    .sound-mark--right::after {
+      border-width: 0.92cqw 0.92cqw 0.92cqw 0;
+    }
+
+    .sound-mark--right::before {
+      right: 3.4cqw;
+      width: 4.15cqw;
+      height: 8.15cqw;
+    }
+
+    .sound-mark--right::after {
+      right: 0;
+      width: 8.15cqw;
+      height: 14.45cqw;
+    }
+
+    .range-track {
+      position: relative;
+      flex: 1 1 auto;
+      height: 5.65cqw;
+      border-radius: 999px;
+      background: #dedede;
+      overflow: visible;
+      cursor: pointer;
+      touch-action: none;
+    }
+
+    .range-track::before {
+      content: "";
+      position: absolute;
+      inset: 0 auto 0 0;
+      width: var(--fill);
+      border-radius: inherit;
+      background: #aebcf8;
+    }
+
+    .range-thumb {
+      position: absolute;
+      top: 50%;
+      left: var(--fill);
+      width: 8.2cqw;
+      aspect-ratio: 1;
+      border-radius: 50%;
+      background: #6d7ff5;
+      transform: translate(-50%, -50%);
+      cursor: grab;
+      touch-action: none;
+    }
+
+    .range-track.is-dragging .range-thumb {
+      cursor: grabbing;
+    }
+
+    .font-glyph {
+      flex: 0 0 auto;
+      font-weight: 900;
+      line-height: 1;
+      letter-spacing: 0;
+    }
+
+    .font-glyph--small {
+      width: 10.1%;
+      font-size: calc(5.95cqw * var(--text-scale));
+    }
+
+    .font-glyph--large {
+      margin-left: 4.8%;
+      font-size: calc(10.1cqw * var(--text-scale));
+    }
+
+    .bottom-nav {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 11.45%;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      align-items: center;
+      background: rgba(248, 248, 248, 0.94);
+    }
+
+    .nav-icon {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      color: #bcc7fb;
+    }
+
+    .nav-icon--home::before {
+      content: "";
+      position: absolute;
+      left: 34%;
+      top: 34%;
+      width: 32%;
+      height: 35%;
+      border-radius: 0.8cqw 0.8cqw 0.35cqw 0.35cqw;
+      background: currentColor;
+    }
+
+    .nav-icon--home::after {
+      content: "";
+      position: absolute;
+      left: 28%;
+      top: 20%;
+      width: 44%;
+      height: 44%;
+      border-left: 1.55cqw solid currentColor;
+      border-top: 1.55cqw solid currentColor;
+      border-radius: 0.5cqw;
+      transform: rotate(45deg);
+    }
+
+    .nav-icon--edit {
+      color: #4c61f0;
+    }
+
+    .nav-icon--edit::before {
+      content: "";
+      position: absolute;
+      left: 29%;
+      top: 30%;
+      width: 35%;
+      height: 42%;
+      border-radius: 1.35cqw;
+      background: currentColor;
+    }
+
+    .nav-icon--edit::after {
+      content: "";
+      position: absolute;
+      left: 42%;
+      top: 24%;
+      width: 10%;
+      height: 45%;
+      border: 1.45cqw solid #fff;
+      border-top: 0;
+      border-left: 0;
+      border-radius: 0.25cqw;
+      transform: rotate(43deg);
+      box-shadow: 1.5cqw -1.5cqw 0 0 currentColor;
+    }
+
+    .nav-icon--bag::before {
+      content: "";
+      position: absolute;
+      left: 27%;
+      top: 43%;
+      width: 46%;
+      height: 29%;
+      border-radius: 0.7cqw 0.7cqw 1cqw 1cqw;
+      background: currentColor;
+    }
+
+    .nav-icon--bag::after {
+      content: "";
+      position: absolute;
+      left: 35%;
+      top: 28%;
+      width: 30%;
+      height: 19%;
+      border: 1.3cqw solid currentColor;
+      border-bottom: 0;
+      border-radius: 1.2cqw 1.2cqw 0 0;
+    }
+
+    .nav-icon--user::before {
+      content: "";
+      position: absolute;
+      left: 40%;
+      top: 24%;
+      width: 21%;
+      aspect-ratio: 1;
+      border-radius: 50%;
+      background: currentColor;
+    }
+
+    .nav-icon--user::after {
+      content: "";
+      position: absolute;
+      left: 28%;
+      top: 49%;
+      width: 45%;
+      height: 25%;
+      border-radius: 50% 50% 0 0;
+      background: currentColor;
+    }
+
+    .bottom-nav {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 10;
+      height: 72px;
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      margin: 0;
+      border-radius: 0;
+      background: #fff;
+      border-top: 1px solid #e8f0ff;
+      box-shadow: 0 -4px 18px rgba(91, 127, 232, 0.1);
+    }
+
+    .nav-tab {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      height: 100%;
+      border: 0;
+      background: none;
+      color: #b0c4e8;
+      font: inherit;
+      font-weight: 800;
+      cursor: pointer;
+      padding: 2px 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .nav-tab img {
+      display: block;
+      width: 30px;
+      height: 30px;
+      object-fit: contain;
+      opacity: 0.38;
+    }
+
+    .nav-tab span:last-child {
+      font-size: 1.26rem;
+      line-height: 1;
+    }
+
+    .nav-tab.is-active {
+      color: #5b7fe8;
+    }
+
+    .nav-tab.is-active img {
+      opacity: 1;
+    }
+  </style>
+</head>
+<body>
+  <div class="phone-device">
+    <span class="phone-device__btn phone-device__btn--mute" aria-hidden="true"></span>
+    <span class="phone-device__btn phone-device__btn--vol-up" aria-hidden="true"></span>
+    <span class="phone-device__btn phone-device__btn--vol-down" aria-hidden="true"></span>
+    <span class="phone-device__btn phone-device__btn--power" aria-hidden="true"></span>
+    <div class="phone-device__shell">
+      <div class="phone-device__bezel">
+        <div class="phone-device__screen">
+          <div class="phone-device__island" aria-hidden="true">
+            <span class="phone-device__lens"></span>
+          </div>
+          <main id="page-lock-screen" aria-label="콕이의 세부 설정">
+            <button class="settings-back" type="button" aria-label="메인 화면으로 돌아가기">
+              <img src="./inequality.2.png" alt="" draggable="false" />
+            </button>
+            <h1 class="settings-title">콕이 의 세부 설정</h1>
+
+            <div class="koki-flight" aria-label="날고 있는 콕이">
+              <img class="koki-flight__wing koki-flight__wing--left" src="./wing1.png" alt="" draggable="false" />
+              <img class="koki-flight__wing koki-flight__wing--right" src="./wing2.png" alt="" draggable="false" />
+              <img class="koki-flight__body" src="./koki3-02.png" alt="" draggable="false" />
+            </div>
+
+            <section class="settings-section settings-section--voice" aria-label="음성 설정">
+              <h2 class="settings-label">음성 설정</h2>
+              <div class="settings-control">
+                <span class="sound-mark" aria-hidden="true"></span>
+                <div class="range-track" data-setting="voice" style="--fill: 37%;" role="slider" aria-label="음성 크기" aria-valuemin="0" aria-valuemax="100" aria-valuenow="37" tabindex="0">
+                  <span class="range-thumb"></span>
+                </div>
+                <span class="sound-mark sound-mark--right" aria-hidden="true"></span>
+              </div>
+            </section>
+
+            <section class="settings-section settings-section--text" aria-label="글자 설정">
+              <h2 class="settings-label">글자 설정</h2>
+              <div class="settings-control">
+                <span class="font-glyph font-glyph--small" aria-hidden="true">가</span>
+                <div class="range-track" data-setting="text" style="--fill: 70%;" role="slider" aria-label="글자 크기" aria-valuemin="0" aria-valuemax="100" aria-valuenow="70" tabindex="0">
+                  <span class="range-thumb"></span>
+                </div>
+                <span class="font-glyph font-glyph--large" aria-hidden="true">가</span>
+              </div>
+            </section>
+
+            <nav class="bottom-nav" aria-label="하단 메뉴">
+              <button class="nav-tab" type="button" data-page="padak.html?screen=main" aria-label="홈으로 이동"><img src="./home.png" alt="" draggable="false" /><span>홈</span></button>
+              <button class="nav-tab is-active" type="button" aria-label="설정"><img src="./setting.png" alt="" draggable="false" /><span>설정</span></button>
+              <button class="nav-tab" type="button" data-page="3.html" aria-label="기록으로 이동"><img src="./file.png" alt="" draggable="false" /><span>기록</span></button>
+              <button class="nav-tab" type="button" data-page="4.html" aria-label="정보로 이동"><img src="./human.png" alt="" draggable="false" /><span>정보</span></button>
+            </nav>
+          </main>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script>
+    (function () {
+      var root = document.getElementById("page-lock-screen");
+      if (!root) return;
+
+      var activeTrack = null;
+
+      function clamp(value, min, max) {
+        return Math.max(min, Math.min(max, value));
+      }
+
+      function percentFromClientX(track, clientX) {
+        var rect = track.getBoundingClientRect();
+        if (!rect.width) return 0;
+        return clamp(((clientX - rect.left) / rect.width) * 100, 0, 100);
+      }
+
+      function updateTrack(track, percent) {
+        var rounded = Math.round(percent);
+        track.style.setProperty("--fill", rounded + "%");
+        track.setAttribute("aria-valuenow", String(rounded));
+
+        if (track.dataset.setting === "text") {
+          var scale = 0.78 + (rounded / 100) * 0.48;
+          root.style.setProperty("--text-scale", scale.toFixed(3));
+        }
+      }
+
+      function moveTrack(track, clientX) {
+        updateTrack(track, percentFromClientX(track, clientX));
+      }
+
+      Array.prototype.forEach.call(root.querySelectorAll(".range-track"), function (track) {
+        var initial = parseFloat(track.getAttribute("aria-valuenow")) || 0;
+        updateTrack(track, initial);
+
+        track.addEventListener("pointerdown", function (event) {
+          activeTrack = track;
+          track.classList.add("is-dragging");
+          track.setPointerCapture(event.pointerId);
+          moveTrack(track, event.clientX);
+        });
+
+        track.addEventListener("pointermove", function (event) {
+          if (activeTrack !== track) return;
+          moveTrack(track, event.clientX);
+        });
+
+        function endDrag(event) {
+          if (activeTrack !== track) return;
+          activeTrack = null;
+          track.classList.remove("is-dragging");
+          if (track.hasPointerCapture(event.pointerId)) {
+            track.releasePointerCapture(event.pointerId);
+          }
+        }
+
+        track.addEventListener("pointerup", endDrag);
+        track.addEventListener("pointercancel", endDrag);
+
+        track.addEventListener("keydown", function (event) {
+          var current = parseFloat(track.getAttribute("aria-valuenow")) || 0;
+          var next = current;
+
+          if (event.key === "ArrowLeft" || event.key === "ArrowDown") next = current - 4;
+          if (event.key === "ArrowRight" || event.key === "ArrowUp") next = current + 4;
+          if (event.key === "Home") next = 0;
+          if (event.key === "End") next = 100;
+
+          if (next !== current) {
+            event.preventDefault();
+            updateTrack(track, clamp(next, 0, 100));
+          }
+        });
+      });
+
+      var backButton = root.querySelector(".settings-back");
+      if (backButton) {
+        backButton.addEventListener("click", function () {
+          window.location.href = "padak.html?screen=main";
+        });
+      }
+
+      Array.prototype.forEach.call(root.querySelectorAll(".nav-tab[data-page]"), function (tab) {
+        tab.addEventListener("click", function () {
+          window.location.href = tab.dataset.page;
+        });
+      });
+    })();
+  </script>
+</body>
+</html>

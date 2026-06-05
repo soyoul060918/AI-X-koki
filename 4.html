@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>프로필 설정</title>
+  <style>
+    html, body {
+      margin: 0;
+      min-height: 100dvh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #c7d2fe;
+      font-family: "Pretendard", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+    }
+
+    .phone-device {
+      position: relative;
+      width: min(calc(100vw - 32px), calc((100dvh - 56px) * 430 / 940));
+      filter: drop-shadow(0 28px 40px rgba(30, 27, 75, 0.28));
+    }
+
+    .phone-device__shell {
+      border-radius: 46px;
+      padding: 10px;
+      background: linear-gradient(160deg, #5b4575 0%, #3c2a4d 42%, #2e233d 100%);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.12),
+        0 0 0 1px rgba(20, 12, 32, 0.5);
+    }
+
+    .phone-device__bezel {
+      border-radius: 38px;
+      padding: 3px;
+      background: #0a0a0a;
+    }
+
+    .phone-device__screen {
+      position: relative;
+      aspect-ratio: 402 / 874;
+      border-radius: 34px;
+      background: #fff;
+      overflow: hidden;
+    }
+
+    .phone-device__island {
+      position: absolute;
+      top: 12px;
+      left: 50%;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      width: 118px;
+      height: 34px;
+      padding-right: 14px;
+      border-radius: 999px;
+      background: #000;
+      transform: translateX(-50%);
+      pointer-events: none;
+    }
+
+    .phone-device__lens {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #4b5a8a 0%, #1a2238 55%, #0a0e18 100%);
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+    }
+
+    .phone-device__btn {
+      position: absolute;
+      border-radius: 3px;
+      background: linear-gradient(180deg, #5b4575 0%, #2e233d 100%);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1);
+      pointer-events: none;
+    }
+
+    .phone-device__btn--mute { left: -3px; top: 108px; width: 3px; height: 28px; }
+    .phone-device__btn--vol-up { left: -3px; top: 156px; width: 3px; height: 52px; }
+    .phone-device__btn--vol-down { left: -3px; top: 218px; width: 3px; height: 52px; }
+    .phone-device__btn--power { right: -3px; top: 168px; width: 3px; height: 72px; }
+
+    #page-profile-settings {
+      box-sizing: border-box;
+      container-type: inline-size;
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      overflow-y: auto;
+      overflow-x: hidden;
+      background: #e7ebff;
+      color: #050505;
+      scrollbar-width: none;
+    }
+
+    #page-profile-settings::-webkit-scrollbar {
+      display: none;
+    }
+
+    #page-profile-settings *,
+    #page-profile-settings *::before,
+    #page-profile-settings *::after {
+      box-sizing: border-box;
+    }
+
+    .profile-content {
+      position: relative;
+      min-height: 136.9cqw;
+      padding: 6.35cqw 6.5cqw 19.4cqw;
+      background: linear-gradient(180deg, #e2e7ff 0%, #f8f9ff 100%);
+    }
+
+    .profile-back {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 6.8cqw;
+      height: 7.2cqw;
+      margin: 0 0 4.3cqw -0.6cqw;
+      border: 0;
+      padding: 0;
+      background: transparent;
+      color: #5267ee;
+      font: inherit;
+      font-size: 11.2cqw;
+      font-weight: 300;
+      line-height: 1;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .profile-back img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      pointer-events: none;
+    }
+
+    .profile-top {
+      position: relative;
+      min-height: 13.4cqw;
+      margin-top: 3.2cqw;
+    }
+
+    .profile-name {
+      margin: 0;
+      color: #5264e6;
+      font-size: 8.45cqw;
+      font-weight: 900;
+      line-height: 1;
+      letter-spacing: 0;
+    }
+
+    .profile-email {
+      margin-top: 2.65cqw;
+      color: #8c8c8c;
+      font-size: 4.5cqw;
+      font-weight: 400;
+      line-height: 1;
+      letter-spacing: 0;
+    }
+
+    .top-pill {
+      position: absolute;
+      top: 1.15cqw;
+      right: 0.8cqw;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 29.8cqw;
+      height: 8.7cqw;
+      border: 0.32cqw solid #979797;
+      border-radius: 2.2cqw;
+      background: transparent;
+      color: #737373;
+      font-size: 4.25cqw;
+      font-weight: 700;
+      line-height: 1;
+      letter-spacing: 0;
+      white-space: nowrap;
+    }
+
+    .profile-card {
+      display: grid;
+      grid-template-columns: 24.5cqw 1fr;
+      align-items: center;
+      width: 100%;
+      min-height: 43.2cqw;
+      margin-top: 8.15cqw;
+      padding: 5.15cqw 4.9cqw;
+      border-radius: 5.35cqw;
+      background: #fff;
+      box-shadow: 0 1.55cqw 1.6cqw rgba(54, 55, 73, 0.28);
+    }
+
+    .avatar {
+      position: relative;
+      width: 19.8cqw;
+      aspect-ratio: 1;
+      border-radius: 50%;
+      overflow: hidden;
+      background: #b5b9ba;
+    }
+
+    .avatar::before {
+      content: "";
+      position: absolute;
+      top: 13.7%;
+      left: 27.3%;
+      width: 45.4%;
+      aspect-ratio: 1;
+      border-radius: 50%;
+      background: #e7ecec;
+    }
+
+    .avatar::after {
+      content: "";
+      position: absolute;
+      left: 8%;
+      bottom: -1%;
+      width: 84%;
+      height: 36%;
+      border-radius: 50% 50% 0 0;
+      background: #e7ecec;
+    }
+
+    .profile-info {
+      margin: 0;
+      padding-top: 0.6cqw;
+      font-size: 4.7cqw;
+      font-weight: 800;
+      line-height: 1.9;
+      letter-spacing: 0;
+      white-space: nowrap;
+    }
+
+    .settings-list {
+      display: grid;
+      gap: 4.55cqw;
+      margin-top: 8.45cqw;
+    }
+
+    .settings-button {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      height: 19.45cqw;
+      border: 0;
+      border-radius: 9.75cqw;
+      background: #7182f3;
+      color: #fff;
+      font-family: inherit;
+      font-size: 7.25cqw;
+      font-weight: 900;
+      line-height: 1;
+      letter-spacing: 0;
+    }
+
+    .settings-button:nth-child(2) {
+      background: #8192f4;
+    }
+
+    .settings-button:nth-child(3) {
+      background: #8e9df4;
+    }
+
+    .settings-button:nth-child(4) {
+      background: #acb9f7;
+    }
+
+    .settings-button:nth-child(5) {
+      background: rgba(198, 207, 251, 0.42);
+      color: rgba(255, 255, 255, 0.88);
+    }
+
+    .bottom-nav {
+      position: sticky;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 10;
+      height: 15.55cqw;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      align-items: center;
+      margin: -15.55cqw 6.5cqw 0;
+      border-radius: 8.2cqw 8.2cqw 0 0;
+      background: rgba(247, 248, 255, 0.86);
+      overflow: hidden;
+    }
+
+    .nav-icon {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      color: #bdc7fb;
+    }
+
+    .nav-icon--home::before {
+      content: "";
+      position: absolute;
+      left: 34%;
+      top: 48%;
+      width: 32%;
+      height: 33%;
+      border-radius: 1.1cqw 1.1cqw 0.55cqw 0.55cqw;
+      background: currentColor;
+    }
+
+    .nav-icon--home::after {
+      content: "";
+      position: absolute;
+      left: 27%;
+      top: 23%;
+      width: 43%;
+      height: 43%;
+      border-left: 1.5cqw solid currentColor;
+      border-top: 1.5cqw solid currentColor;
+      border-radius: 0.6cqw;
+      transform: rotate(45deg);
+    }
+
+    .nav-icon--edit::before {
+      content: "";
+      position: absolute;
+      left: 29%;
+      top: 35%;
+      width: 35%;
+      height: 42%;
+      border-radius: 1.4cqw;
+      background: currentColor;
+    }
+
+    .nav-icon--edit::after {
+      content: "";
+      position: absolute;
+      left: 42%;
+      top: 28%;
+      width: 10%;
+      height: 45%;
+      border: 1.45cqw solid #fff;
+      border-top: 0;
+      border-left: 0;
+      border-radius: 0.25cqw;
+      transform: rotate(43deg);
+      box-shadow: 1.5cqw -1.5cqw 0 0 currentColor;
+    }
+
+    .nav-icon--bag::before {
+      content: "";
+      position: absolute;
+      left: 27%;
+      top: 48%;
+      width: 46%;
+      height: 29%;
+      border-radius: 0.8cqw 0.8cqw 1cqw 1cqw;
+      background: currentColor;
+    }
+
+    .nav-icon--bag::after {
+      content: "";
+      position: absolute;
+      left: 35%;
+      top: 33%;
+      width: 30%;
+      height: 19%;
+      border: 1.3cqw solid currentColor;
+      border-bottom: 0;
+      border-radius: 1.3cqw 1.3cqw 0 0;
+    }
+
+    .nav-icon--user {
+      color: #4057f5;
+    }
+
+    .nav-icon--user::before {
+      content: "";
+      position: absolute;
+      left: 40%;
+      top: 27%;
+      width: 21%;
+      aspect-ratio: 1;
+      border-radius: 50%;
+      background: currentColor;
+    }
+
+    .nav-icon--user::after {
+      content: "";
+      position: absolute;
+      left: 28%;
+      top: 53%;
+      width: 45%;
+      height: 26%;
+      border-radius: 50% 50% 0 0;
+      background: currentColor;
+    }
+
+    .bottom-nav {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 10;
+      height: 72px;
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      margin: 0;
+      border-radius: 0;
+      background: #fff;
+      border-top: 1px solid #e8f0ff;
+      box-shadow: 0 -4px 18px rgba(91, 127, 232, 0.1);
+    }
+
+    .nav-tab {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      height: 100%;
+      border: 0;
+      background: none;
+      color: #b0c4e8;
+      font: inherit;
+      font-weight: 800;
+      cursor: pointer;
+      padding: 2px 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .nav-tab img {
+      display: block;
+      width: 30px;
+      height: 30px;
+      object-fit: contain;
+      opacity: 0.38;
+    }
+
+    .nav-tab span:last-child {
+      font-size: 1.26rem;
+      line-height: 1;
+    }
+
+    .nav-tab.is-active {
+      color: #5b7fe8;
+    }
+
+    .nav-tab.is-active img {
+      opacity: 1;
+    }
+  </style>
+</head>
+<body>
+  <div class="phone-device">
+    <span class="phone-device__btn phone-device__btn--mute" aria-hidden="true"></span>
+    <span class="phone-device__btn phone-device__btn--vol-up" aria-hidden="true"></span>
+    <span class="phone-device__btn phone-device__btn--vol-down" aria-hidden="true"></span>
+    <span class="phone-device__btn phone-device__btn--power" aria-hidden="true"></span>
+    <div class="phone-device__shell">
+      <div class="phone-device__bezel">
+        <div class="phone-device__screen">
+          <div class="phone-device__island" aria-hidden="true">
+            <span class="phone-device__lens"></span>
+          </div>
+          <main id="page-profile-settings" aria-label="프로필 설정">
+            <div class="profile-content">
+              <button class="profile-back" type="button" aria-label="메인 화면으로 돌아가기">
+                <img src="./inequality.png" alt="" draggable="false" />
+              </button>
+              <section class="profile-top" aria-label="사용자">
+                <h1 class="profile-name">이말덕</h1>
+                <div class="profile-email">leema@naver.com</div>
+                <button class="top-pill" type="button">프로필 편집</button>
+              </section>
+
+              <section class="profile-card" aria-label="사용자 정보">
+                <span class="avatar" aria-hidden="true"></span>
+                <p class="profile-info">
+                  이름 : 이말덕<br />
+                  생년월일 : 1940/05/23<br />
+                  혈액형 : A형<br />
+                  MBTI : ISFJ
+                </p>
+              </section>
+
+              <div class="settings-list" aria-label="설정 메뉴">
+                <button class="settings-button" type="button">세부 설정</button>
+                <button class="settings-button" type="button">개인 정보</button>
+                <button class="settings-button" type="button">기기 권한</button>
+                <button class="settings-button" type="button">언어 및 번역</button>
+                <button class="settings-button" type="button">계정 관리</button>
+              </div>
+            </div>
+
+            <nav class="bottom-nav" aria-label="하단 메뉴">
+              <button class="nav-tab" type="button" data-page="padak.html?screen=main" aria-label="홈으로 이동"><img src="./home.png" alt="" draggable="false" /><span>홈</span></button>
+              <button class="nav-tab" type="button" data-page="2.html" aria-label="설정으로 이동"><img src="./setting.png" alt="" draggable="false" /><span>설정</span></button>
+              <button class="nav-tab" type="button" data-page="3.html" aria-label="기록으로 이동"><img src="./file.png" alt="" draggable="false" /><span>기록</span></button>
+              <button class="nav-tab is-active" type="button" aria-label="정보"><img src="./human.png" alt="" draggable="false" /><span>정보</span></button>
+            </nav>
+          </main>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script>
+    (function () {
+      var backButton = document.querySelector(".profile-back");
+      if (backButton) {
+        backButton.addEventListener("click", function () {
+          window.location.href = "padak.html?screen=main";
+        });
+      }
+
+      Array.prototype.forEach.call(document.querySelectorAll(".nav-tab[data-page]"), function (tab) {
+        tab.addEventListener("click", function () {
+          window.location.href = tab.dataset.page;
+        });
+      });
+    })();
+  </script>
+</body>
+</html>
