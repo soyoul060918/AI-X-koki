@@ -1,0 +1,649 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>&#51020;&#49457; &#47749;&#47161;</title>
+  <style>
+    :root {
+      --blue: #5365e8;
+      --blue-soft: #91a0ec;
+      --ring: #9babf5;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      margin: 0;
+      width: 100%;
+      min-height: 100dvh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #c7d2fe;
+      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Noto Sans KR", sans-serif;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: geometricPrecision;
+    }
+
+    .phone-device {
+      position: relative;
+      width: min(calc(100vw - 32px), calc((100dvh - 56px) * 430 / 940));
+      filter: drop-shadow(0 28px 40px rgba(30, 27, 75, 0.28));
+    }
+
+    .phone-device__shell {
+      border-radius: 46px;
+      padding: 10px;
+      background: linear-gradient(160deg, #5b4575 0%, #3c2a4d 42%, #2e233d 100%);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.12),
+        0 0 0 1px rgba(20, 12, 32, 0.5);
+    }
+
+    .phone-device__bezel {
+      border-radius: 38px;
+      padding: 3px;
+      background: #0a0a0a;
+    }
+
+    .phone-device__screen {
+      position: relative;
+      aspect-ratio: 402 / 874;
+      border-radius: 34px;
+      background: #fff;
+      overflow: hidden;
+    }
+
+    .phone-device__island {
+      position: absolute;
+      top: 12px;
+      left: 50%;
+      z-index: 10;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      width: 118px;
+      height: 34px;
+      padding-right: 14px;
+      border-radius: 999px;
+      background: #000;
+      transform: translateX(-50%);
+      pointer-events: none;
+    }
+
+    .phone-device__lens {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #4b5a8a 0%, #1a2238 55%, #0a0e18 100%);
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+    }
+
+    .phone-device__btn {
+      position: absolute;
+      border-radius: 3px;
+      background: linear-gradient(180deg, #5b4575 0%, #2e233d 100%);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1);
+      pointer-events: none;
+    }
+
+    .phone-device__btn--mute {
+      left: -3px;
+      top: 108px;
+      width: 3px;
+      height: 28px;
+    }
+
+    .phone-device__btn--vol-up {
+      left: -3px;
+      top: 156px;
+      width: 3px;
+      height: 52px;
+    }
+
+    .phone-device__btn--vol-down {
+      left: -3px;
+      top: 218px;
+      width: 3px;
+      height: 52px;
+    }
+
+    .phone-device__btn--power {
+      right: -3px;
+      top: 168px;
+      width: 3px;
+      height: 72px;
+    }
+
+    .voice-canvas {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      color: #050505;
+      background: radial-gradient(
+        circle at 0% 0%,
+        #a5b4fc 0%,
+        #dce4fc 48%,
+        #f0f4ff 100%
+      );
+      container-type: inline-size;
+    }
+
+    .voice-canvas::before {
+      content: "";
+      position: absolute;
+      left: -6.2%;
+      top: 16.7%;
+      width: 82%;
+      height: 72%;
+      background: radial-gradient(ellipse at 13% 41%, rgba(120, 147, 237, 0.46) 0%, rgba(153, 174, 244, 0.31) 34%, rgba(218, 226, 255, 0.15) 64%, rgba(255, 255, 255, 0) 86%);
+      filter: blur(2.2cqw);
+      pointer-events: none;
+    }
+
+    .voice-canvas::after {
+      content: "";
+      position: absolute;
+      left: 8%;
+      top: 17.1%;
+      width: 84%;
+      height: 65%;
+      background:
+        radial-gradient(ellipse 76% 42% at 51% 36%, rgba(118, 145, 238, 0.26) 0%, rgba(190, 205, 250, 0.16) 43%, rgba(255, 255, 255, 0) 75%),
+        linear-gradient(180deg, rgba(255, 255, 255, 0.42) 0%, rgba(255, 255, 255, 0.1) 54%, rgba(255, 255, 255, 0) 100%);
+      filter: blur(1.1cqw);
+      pointer-events: none;
+    }
+
+    .status-time {
+      position: absolute;
+      top: 3.24%;
+      left: 7.1%;
+      z-index: 3;
+      margin: 0;
+      font-size: 4.08cqw;
+      line-height: 1;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .dynamic-island {
+      position: absolute;
+      top: 1.86%;
+      left: 50%;
+      z-index: 3;
+      width: 32.72%;
+      height: 4.29%;
+      border-radius: 999px;
+      background: #000;
+      transform: translateX(-50%);
+    }
+
+    .signal {
+      position: absolute;
+      top: 3.18%;
+      right: 7.25%;
+      z-index: 3;
+      width: 5.25%;
+      height: 3.02%;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+    }
+
+    .signal span {
+      display: block;
+      width: 14.5%;
+      background: #000;
+    }
+
+    .signal span:nth-child(1) { height: 32%; }
+    .signal span:nth-child(2) { height: 48%; }
+    .signal span:nth-child(3) { height: 68%; }
+    .signal span:nth-child(4) { height: 96%; }
+
+    .exit-button {
+      position: absolute;
+      top: 8.43%;
+      left: 6.02%;
+      z-index: 4;
+      width: 20.52%;
+      height: 5.86%;
+      padding: 0 0 0.33%;
+      border: 0;
+      border-radius: 999px;
+      background: linear-gradient(180deg, #f7f7f7 0%, #eeeeee 100%);
+      box-shadow: 0 0.72cqw 0.52cqw rgba(0, 0, 0, 0.23), inset 0 0.35cqw 0 rgba(255, 255, 255, 0.95);
+      color: #050505;
+      font: inherit;
+      font-size: 4.5cqw;
+      font-weight: 800;
+      line-height: 1;
+      letter-spacing: -0.045em;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .exit-button:active {
+      transform: translateY(0.15cqw);
+      box-shadow: 0 0.35cqw 0.35cqw rgba(0, 0, 0, 0.18), inset 0 0.45cqw 1cqw rgba(0, 0, 0, 0.06);
+    }
+
+    .title {
+      position: absolute;
+      top: 9.39%;
+      left: 50%;
+      z-index: 3;
+      margin: 0;
+      transform: translateX(-50%);
+      color: #030303;
+      font-size: 5.86cqw;
+      font-weight: 900;
+      line-height: 1;
+      letter-spacing: -0.056em;
+      white-space: nowrap;
+    }
+
+    .character-light {
+      position: absolute;
+      left: 0;
+      top: 14.55%;
+      width: 100%;
+      height: 51.2%;
+      background:
+        radial-gradient(ellipse 68% 36% at 50% 43%, rgba(110, 139, 237, 0.42) 0%, rgba(151, 171, 244, 0.25) 37%, rgba(222, 229, 255, 0.11) 68%, rgba(255, 255, 255, 0) 88%),
+        linear-gradient(180deg, rgba(255, 255, 255, 0) 0%, rgba(158, 178, 245, 0.17) 47%, rgba(255, 255, 255, 0) 100%);
+      filter: blur(1.65cqw);
+      pointer-events: none;
+    }
+
+    .character {
+      position: absolute;
+      top: 16.2%;
+      left: 3.9%;
+      z-index: 2;
+      width: 81.08%;
+      height: auto;
+      display: block;
+      user-select: none;
+      -webkit-user-drag: none;
+      pointer-events: none;
+    }
+
+    .copy {
+      position: absolute;
+      left: 0;
+      top: 49.56%;
+      z-index: 3;
+      width: 100%;
+      text-align: center;
+    }
+
+    .primary-text {
+      min-height: 8.1cqw;
+      margin: 0 0 3.34%;
+      padding: 0 5.7%;
+      color: var(--blue);
+      font-size: 7.77cqw;
+      font-weight: 900;
+      line-height: 1.03;
+      letter-spacing: -0.071em;
+      text-align: center;
+      white-space: nowrap;
+    }
+
+    .secondary-text {
+      min-height: 18.9cqw;
+      margin: 0;
+      padding: 0 5.7%;
+      color: var(--blue-soft);
+      font-size: 6.78cqw;
+      font-weight: 800;
+      line-height: 1.28;
+      letter-spacing: -0.061em;
+      text-align: center;
+      white-space: pre-line;
+    }
+
+    .secondary-text br {
+      display: block;
+    }
+
+    .secondary-text .emphasis {
+      color: #5a6de7;
+      font-weight: 900;
+    }
+
+    .typed-char {
+      display: inline-block;
+      opacity: 0;
+      transform: translateY(0.42cqw);
+      animation: char-in 0.26s ease forwards;
+    }
+
+    @keyframes char-in {
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .mic-zone {
+      position: absolute;
+      left: 50%;
+      bottom: 10.5%;
+      z-index: 3;
+      width: 46.1%;
+      aspect-ratio: 1;
+      transform: translateX(-50%);
+    }
+
+    .mic-zone::before,
+    .mic-zone::after,
+    .ripple-static {
+      content: "";
+      position: absolute;
+      inset: 50% auto auto 50%;
+      border-radius: 50%;
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+    }
+
+    .mic-zone::before {
+      width: 100%;
+      height: 100%;
+      border: 1.22cqw solid rgba(166, 181, 245, 0.17);
+      filter: blur(1.9cqw);
+    }
+
+    .mic-zone::after {
+      width: 86.8%;
+      height: 86.8%;
+      border: 1.04cqw solid rgba(166, 181, 245, 0.25);
+      filter: blur(1.05cqw);
+    }
+
+    .ripple-static {
+      width: 76.4%;
+      height: 76.4%;
+      border: 2.52cqw solid rgba(154, 171, 245, 0.22);
+      filter: blur(0.38cqw);
+    }
+
+    .mic-button {
+      position: absolute;
+      inset: 50% auto auto 50%;
+      z-index: 2;
+      width: 75.4%;
+      aspect-ratio: 1;
+      display: grid;
+      place-items: center;
+      padding: 0;
+      border: 2.58cqw solid var(--ring);
+      border-radius: 50%;
+      background: #fff;
+      color: var(--blue);
+      transform: translate(-50%, -50%);
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .mic-button:active {
+      transform: translate(-50%, -50%) scale(0.975);
+    }
+
+    .mic-button svg {
+      width: 53.6%;
+      height: auto;
+      display: block;
+    }
+
+    .mic-zone.is-listening::before,
+    .mic-zone.is-listening::after,
+    .mic-zone.is-listening .ripple-static {
+      animation: ring-pulse 2.15s cubic-bezier(0.28, 0.65, 0.32, 1) infinite;
+    }
+
+    .mic-zone.is-listening::after {
+      animation-delay: 0.36s;
+    }
+
+    .mic-zone.is-listening .ripple-static {
+      animation-delay: 0.72s;
+    }
+
+    .mic-zone.is-listening .mic-button {
+      box-shadow: 0 0 4.7cqw rgba(83, 101, 232, 0.16);
+    }
+
+    @keyframes ring-pulse {
+      0% {
+        opacity: 0.74;
+        transform: translate(-50%, -50%) scale(0.96);
+      }
+      58% {
+        opacity: 0.34;
+      }
+      100% {
+        opacity: 0;
+        transform: translate(-50%, -50%) scale(1.22);
+      }
+    }
+
+    .home-bar {
+      position: absolute;
+      left: 50%;
+      bottom: 10px;
+      z-index: 2;
+      width: 134px;
+      height: 5px;
+      border-radius: 999px;
+      background: rgba(30, 27, 75, 0.32);
+      transform: translateX(-50%);
+      pointer-events: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="phone-device">
+    <span class="phone-device__btn phone-device__btn--mute" aria-hidden="true"></span>
+    <span class="phone-device__btn phone-device__btn--vol-up" aria-hidden="true"></span>
+    <span class="phone-device__btn phone-device__btn--vol-down" aria-hidden="true"></span>
+    <span class="phone-device__btn phone-device__btn--power" aria-hidden="true"></span>
+    <div class="phone-device__shell">
+      <div class="phone-device__bezel">
+        <div class="phone-device__screen">
+          <div class="phone-device__island" aria-hidden="true">
+            <span class="phone-device__lens"></span>
+          </div>
+          <main class="voice-canvas" aria-label="voice command screen">
+            <p class="status-time">5:58</p>
+            <div class="dynamic-island" aria-hidden="true"></div>
+            <div class="signal" aria-hidden="true">
+              <span></span>
+              <span></span>
+              <span></span>
+              <span></span>
+            </div>
+
+            <button class="exit-button" type="button">&#45208;&#44032;&#44592;</button>
+            <h1 class="title">&#51020;&#49457; &#47749;&#47161;</h1>
+
+            <div class="character-light" aria-hidden="true"></div>
+            <img class="character" src="koki2.png" alt="Koki" draggable="false" />
+
+            <section class="copy" aria-live="polite">
+              <p class="primary-text" id="primaryText"></p>
+              <p class="secondary-text" id="secondaryText"></p>
+            </section>
+
+            <div class="mic-zone" id="micZone">
+              <span class="ripple-static" aria-hidden="true"></span>
+              <button class="mic-button" id="micButton" type="button" aria-label="start voice recognition" aria-pressed="false">
+                <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <path d="M12 14a3.25 3.25 0 0 0 3.25-3.25V5.25a3.25 3.25 0 0 0-6.5 0v5.5A3.25 3.25 0 0 0 12 14Z" />
+                  <path d="M18 10.25v1.25a6 6 0 0 1-12 0v-1.25H4v1.25a8.02 8.02 0 0 0 7 7.94V22h2v-2.56a8.02 8.02 0 0 0 7-7.94v-1.25h-2Z" />
+                </svg>
+              </button>
+            </div>
+
+            <div class="home-bar" aria-hidden="true"></div>
+          </main>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      var micButton = document.getElementById("micButton");
+      var micZone = document.getElementById("micZone");
+      var primaryText = document.getElementById("primaryText");
+      var secondaryText = document.getElementById("secondaryText");
+
+      var primary = "\uAE30\uCC28 \uC608\uB9E4 \uD574\uC918";
+      var secondaryParts = [
+        { text: "\u201C\uC9C0\uB09C\uBC88\uCC98\uB7FC ", emphasis: false },
+        { text: "\uBD80\uC0B0\uD589", emphasis: true },
+        { text: "\n\uC608\uB9E4 \uB3C4\uC640\uB4DC\uB9B4\uAE4C\uC694?.. \u201D", emphasis: false }
+      ];
+
+      var timers = [];
+      var runId = 0;
+      var charDelay = 66;
+      var firstDelay = 260;
+      var answerDelay = 1000;
+      var activeEmphasis = null;
+
+      function clearTimers() {
+        while (timers.length) {
+          clearTimeout(timers.pop());
+        }
+      }
+
+      function wait(callback, delay) {
+        var timer = setTimeout(callback, delay);
+        timers.push(timer);
+      }
+
+      function clearText() {
+        primaryText.innerHTML = "";
+        secondaryText.innerHTML = "";
+        activeEmphasis = null;
+      }
+
+      function appendChar(parent, char, emphasis) {
+        if (char === "\n") {
+          parent.appendChild(document.createElement("br"));
+          activeEmphasis = null;
+          return;
+        }
+
+        var charNode = document.createElement("span");
+        charNode.className = "typed-char";
+        charNode.textContent = char;
+
+        if (emphasis) {
+          if (!activeEmphasis || activeEmphasis.parentElement !== parent) {
+            activeEmphasis = document.createElement("span");
+            activeEmphasis.className = "emphasis";
+            parent.appendChild(activeEmphasis);
+          }
+          activeEmphasis.appendChild(charNode);
+          return;
+        }
+
+        activeEmphasis = null;
+        parent.appendChild(charNode);
+      }
+
+      function typePlain(target, text, index, currentRun, done) {
+        if (currentRun !== runId) return;
+        if (index >= text.length) {
+          if (done) done();
+          return;
+        }
+
+        appendChar(target, text.charAt(index), false);
+        wait(function () {
+          typePlain(target, text, index + 1, currentRun, done);
+        }, charDelay);
+      }
+
+      function typeParts(target, partIndex, charIndex, currentRun, done) {
+        if (currentRun !== runId) return;
+        if (partIndex >= secondaryParts.length) {
+          activeEmphasis = null;
+          if (done) done();
+          return;
+        }
+
+        var part = secondaryParts[partIndex];
+        if (charIndex >= part.text.length) {
+          activeEmphasis = null;
+          typeParts(target, partIndex + 1, 0, currentRun, done);
+          return;
+        }
+
+        appendChar(target, part.text.charAt(charIndex), part.emphasis);
+        wait(function () {
+          typeParts(target, partIndex, charIndex + 1, currentRun, done);
+        }, charDelay);
+      }
+
+      function setListening(isListening) {
+        micZone.classList.toggle("is-listening", isListening);
+        micButton.setAttribute("aria-pressed", isListening ? "true" : "false");
+        micButton.setAttribute("aria-label", isListening ? "voice recognition active" : "start voice recognition");
+      }
+
+      function renderStatic() {
+        clearText();
+        for (var i = 0; i < primary.length; i += 1) {
+          appendChar(primaryText, primary.charAt(i), false);
+        }
+
+        for (var p = 0; p < secondaryParts.length; p += 1) {
+          for (var c = 0; c < secondaryParts[p].text.length; c += 1) {
+            appendChar(secondaryText, secondaryParts[p].text.charAt(c), secondaryParts[p].emphasis);
+          }
+        }
+
+        Array.prototype.forEach.call(document.querySelectorAll(".typed-char"), function (node) {
+          node.style.opacity = "1";
+          node.style.transform = "none";
+          node.style.animation = "none";
+        });
+      }
+
+      function playSequence() {
+        runId += 1;
+        var currentRun = runId;
+        clearTimers();
+        clearText();
+        setListening(true);
+
+        wait(function () {
+          typePlain(primaryText, primary, 0, currentRun, function () {
+            wait(function () {
+              typeParts(secondaryText, 0, 0, currentRun, function () {
+                if (currentRun === runId) {
+                  setListening(false);
+                }
+              });
+            }, answerDelay);
+          });
+        }, firstDelay);
+      }
+
+      micButton.addEventListener("click", playSequence);
+      renderStatic();
+    })();
+  </script>
+</body>
+</html>
